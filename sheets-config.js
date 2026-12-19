@@ -1,1 +1,4 @@
-const SHEETS_CONFIG={liveCsvUrl:'',historyCsvUrl:''};
+const SHEETS_CONFIG = {
+  liveCsvUrl: '',
+  historyCsvUrl: ''
+};

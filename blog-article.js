@@ -1,1 +1,6 @@
-const id=new URLSearchParams(location.search).get('id');const x=BLOG_POSTS.find(x=>x.id===id);const root=document.getElementById('article');if(!x){root.append(el('p','記事が見つかりません。'))}else{root.append(el('time',x.date),el('h1',x.title));const b=el('p',x.body);b.className='bodytext';root.append(b);const gallery=el('div');gallery.className='gallery';for(const path of x.images||[]){if(!/^images\/[a-zA-Z0-9_.-]+\.(png|jpe?g|webp|gif)$/i.test(path))continue;const img=el('img');img.src=path;img.alt=x.title+'の写真';img.loading='lazy';gallery.append(img)}root.append(gallery)}
+const id=new URLSearchParams(location.search).get('id');
+const post=BLOG_POSTS.find(x=>x.id===id);const root=document.getElementById('article');
+if(!post)root.textContent='記事が見つかりません。';
+else {root.append(el('h1',post.title),el('time',post.date));const body=el('p',post.body);body.style.whiteSpace='pre-wrap';root.append(body);
+  for(const file of post.images||[]){if(!/^images\/[a-zA-Z0-9_.-]+\.(png|jpe?g|webp|gif)$/i.test(file))continue;const img=el('img');img.src=file;img.alt=post.title;root.append(img);}
+}

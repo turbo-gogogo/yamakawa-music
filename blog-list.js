@@ -1,1 +1,15 @@
-const years=[...new Set(BLOG_POSTS.map(x=>String(x.date).slice(0,4)))].sort((a,b)=>a.localeCompare(b));const params=new URLSearchParams(location.search);const requested=params.get('year');const active=years.includes(requested)?requested:years.at(-1);function pager(id){const root=document.getElementById(id);if(!years.length)return;const ix=years.indexOf(active);function item(label,y){const a=el('a',label);a.href=y?'blog.html?year='+encodeURIComponent(y):'blog.html';if(y===active)a.className='active';root.append(a)}item('TOP',years.at(-1));item('BACK',years[Math.max(0,ix-1)]);years.forEach(y=>item(y,y));item('NEXT',years[Math.min(years.length-1,ix+1)])}pager('pager');pager('pagerBottom');const list=document.getElementById('blogList');if(!years.length)list.append(el('p','記事はまだありません。'));for(const x of BLOG_POSTS.filter(x=>String(x.date).startsWith(active)).sort((a,b)=>b.date.localeCompare(a.date))){const row=el('div');row.className='card row';row.append(el('time',x.date));const a=el('a',x.title);a.href='blog/article.html?id='+encodeURIComponent(x.id);row.append(a);list.append(row)}
+const years = [...new Set(BLOG_POSTS.map(x => String(x.date).slice(0,4)))].sort();
+const requested = new URLSearchParams(location.search).get('year');
+const active = years.includes(requested) ? requested : years.at(-1);
+function pager(id) {
+  const root = document.getElementById(id); if (!active) return;
+  const i = years.indexOf(active);
+  const items = [['TOP',years.at(-1)],['BACK',years[Math.max(0,i-1)]],...years.map(y=>[y,y]),['NEXT',years[Math.min(years.length-1,i+1)]]];
+  for (const [label,year] of items) { const a=el('a',label);a.href='blog.html?year='+year;root.append(a); }
+}
+pager('pager'); pager('pagerBottom');
+const list = document.getElementById('blogList');
+for (const post of BLOG_POSTS.filter(x => String(x.date).startsWith(active)).sort((a,b)=>b.date.localeCompare(a.date))) {
+  const row=el('div');row.className='card';row.append(el('time',post.date));
+  const a=el('a',post.title);a.href='blog/article.html?id='+encodeURIComponent(post.id);row.append(document.createTextNode('　'),a);list.append(row);
+}

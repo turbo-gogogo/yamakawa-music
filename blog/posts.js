@@ -1,1 +1,3 @@
-const BLOG_POSTS=[{id:'post-sample',date:'2026/12/19',title:'公式サイト準備中（サンプル）',body:'ライブレポートや活動日記をここに掲載します。',images:[]}];
+const BLOG_POSTS = [
+  { id: "sample", date: "2026/12/19", title: "ブログ準備中（サンプル）", body: "ここに本文を入力します。", images: [] }
+];
