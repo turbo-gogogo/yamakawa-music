@@ -56,7 +56,6 @@ const historyData = [
     "place": "会場（サンプル）",
     "links": [],
     "songs": "楽曲A\n楽曲B",
-    "with": "共演バンドB",
-    "withLinks": []
+    "stageWith": "共演バンドB",
   }
 ];
