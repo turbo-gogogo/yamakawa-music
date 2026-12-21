@@ -34,9 +34,10 @@ nav a {
 }
 
 main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 35px 18px;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 35px 2%;
 }
 
 .hero {
@@ -167,55 +168,6 @@ footer {
   color: #aaa;
 }
 
-/* LIVE専用テーブル */
-
-.live-table {
-  width: 100%;
-  max-width: 2000px;
-  min-width: 1200px;
-  table-layout: fixed;
-}
-
-.live-table th:nth-child(1),
-.live-table td:nth-child(1) {
-  width: 12%;
-}
-
-.live-table th:nth-child(2),
-.live-table td:nth-child(2) {
-  width: 20%;
-}
-
-.live-table th:nth-child(3),
-.live-table td:nth-child(3) {
-  width: 22%;
-}
-
-.live-table th:nth-child(4),
-.live-table td:nth-child(4) {
-  width: 18%;
-}
-
-.live-table th:nth-child(5),
-.live-table td:nth-child(5) {
-  width: 8%;
-}
-
-.live-table th:nth-child(6),
-.live-table td:nth-child(6) {
-  width: 20%;
-}
-
-.live-table td {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.live-table td:nth-child(5) {
-  font-size: 0.5em;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
 
 /* HOME カバー */
 
@@ -295,26 +247,17 @@ footer {
     overflow-wrap: anywhere;
   }
 
-
 /* =========================================
    LIVE・HISTORY 表示窓
 ========================================= */
 
 .live-table-wrapper,
 .history-table-wrapper {
-  width: 98vw;
-  max-width: none;
-  min-width: 0;
-
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
-
-  margin: 0;
-
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
   overflow-x: auto;
   overflow-y: hidden;
-
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
 }
@@ -323,11 +266,48 @@ footer {
 .live-table,
 .history-table {
   width: 100%;
-  min-width: 900px;
+  min-width: 1200px;
   table-layout: fixed;
 }
 
-/* セル内の文字 */
+/* LIVE表の列幅 */
+.live-table th:nth-child(1),
+.live-table td:nth-child(1) {
+  width: 12%;
+}
+
+.live-table th:nth-child(2),
+.live-table td:nth-child(2) {
+  width: 20%;
+}
+
+.live-table th:nth-child(3),
+.live-table td:nth-child(3) {
+  width: 22%;
+}
+
+.live-table th:nth-child(4),
+.live-table td:nth-child(4) {
+  width: 18%;
+}
+
+.live-table th:nth-child(5),
+.live-table td:nth-child(5) {
+  width: 8%;
+}
+
+.live-table th:nth-child(6),
+.live-table td:nth-child(6) {
+  width: 20%;
+}
+
+/* Stage with文字サイズ */
+.live-table td:nth-child(5) {
+  font-size: 0.5em;
+  line-height: 1.5;
+}
+
+/* セル内の文字を折り返す */
 .live-table th,
 .live-table td,
 .history-table th,
@@ -342,44 +322,5 @@ footer {
   .history-table-wrapper {
     width: 100%;
     max-width: 100%;
-    left: auto;
-    transform: none;
-    margin: 0 auto;
   }
-}
-
-/* ==================================
-   LIVE表の表示窓を画面中央に固定
-================================== */
-
-.live-table-wrapper {
-  width: 96vw;
-  max-width: 96vw;
-  min-width: 0;
-
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
-
-  margin: 0;
-
-  overflow-x: auto;
-  overflow-y: hidden;
-
-  box-sizing: border-box;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* LIVE表本体 */
-.live-table {
-  width: 100%;
-  min-width: 1200px;
-  table-layout: fixed;
-}
-
-/* ページ全体の横スクロール防止 */
-html,
-body {
-  max-width: 100%;
-  overflow-x: clip;
 }
