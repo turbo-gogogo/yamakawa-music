@@ -266,3 +266,75 @@ footer {
   background-position: center;
   background-repeat: no-repeat;
 }
+
+/* LIVE・HISTORY共通の表示窓 */
+.live-table-wrapper,
+.history-table-wrapper {
+  width: 98%;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* スマートフォン用 */
+@media screen and (max-width: 768px) {
+
+  .live-table-wrapper,
+  .history-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .live-table {
+    width: 100%;
+    min-width: 800px;
+    table-layout: fixed;
+  }
+
+  .history-table {
+    width: 100%;
+    min-width: 900px;
+    table-layout: fixed;
+  }
+
+  .live-table th,
+  .live-table td,
+  .history-table th,
+  .history-table td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* HISTORY表の表示窓 */
+.history-table-wrapper {
+  width: 98%;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* HISTORY表 */
+.history-table {
+  width: 100%;
+  min-width: 900px;
+  table-layout: fixed;
+}
+
+/* スマートフォン対応 */
+@media screen and (max-width: 768px) {
+  .history-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .history-table th,
+  .history-table td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

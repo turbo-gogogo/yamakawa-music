@@ -42,9 +42,10 @@ function historyRows(data) {
     root.append(el('h2', year + '年'));
 
     const wrap = el('div');
-    wrap.className = 'tablewrap';
+    wrap.className = 'tablewrap history-table-wrapper';
 
     const table = el('table');
+    table.className = 'history-table';
     const head = el('tr');
     ['Date', 'Event', 'Place', 'Link', 'Songs', 'Stage with'].forEach((k) => {
       head.append(el('th', k));
