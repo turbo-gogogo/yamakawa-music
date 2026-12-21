@@ -35,8 +35,7 @@ function historyRows(data) {
 
   root.replaceChildren();
 
-  const years = [...new Set(data.map((x) => String(x.date).slice(0, 4)))]
-    .sort((a, b) => b.localeCompare(a));
+  const years = [...new Set(data.map((x) => String(x.date).slice(0, 4)))];
 
   for (const year of years) {
     root.append(el('h2', year + '年'));
@@ -57,8 +56,7 @@ function historyRows(data) {
 
     const tbody = el('tbody');
     const yearRows = data
-      .filter((x) => String(x.date).startsWith(year))
-      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      .filter((x) => String(x.date).startsWith(year));
 
     for (const x of yearRows) {
       const tr = el('tr');

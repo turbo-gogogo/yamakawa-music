@@ -307,6 +307,13 @@ footer {
   line-height: 1.5;
 }
 
+/* HISTORY表のSongs・Stage with文字サイズ */
+.history-table td:nth-child(5),
+.history-table td:nth-child(6) {
+  font-size: 0.6em;
+  line-height: 1.5;
+}
+
 /* セル内の文字を折り返す */
 .live-table th,
 .live-table td,
