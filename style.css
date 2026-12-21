@@ -307,8 +307,8 @@ footer {
   min-width: 0;
 
   position: relative;
-  left: 50%;
-  transform: translateX(-50%);
+ /* left: 50%;
+  transform: translateX(-50%); */
 
   margin: 0;
 
