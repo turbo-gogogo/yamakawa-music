@@ -11,6 +11,17 @@ function parseLinks(value) {
   });
 }
 function addLinks(cell, value) {
+  if (!Array.isArray(value)) {
+    const lines = String(value || '').split(/\r?\n/);
+    if (lines.length > 1) {
+      lines.forEach((line, lineIndex) => {
+        if (lineIndex) cell.append(document.createTextNode('\n'));
+        addLinks(cell, parseLinks(line));
+      });
+      return;
+    }
+  }
+
   const parts = parseLinks(value);
   if (!parts.length) { cell.textContent = '—'; return; }
   parts.forEach((part, index) => {

@@ -35,7 +35,7 @@ function addRow(item = {}) {
 
   keys.forEach((key, i) => {
     const label = el('label', labels[i]);
-    const input = el(['date', 'time'].includes(key) ? 'input' : 'textarea');
+    const input = el('textarea');
     input.dataset.key = key;
 
     const value = item[key] ?? '';
