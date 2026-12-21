@@ -306,10 +306,7 @@ footer {
   max-width: none;
   min-width: 0;
 
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
-
+  
   margin: 0;
 
   overflow-x: auto;
@@ -346,4 +343,40 @@ footer {
     transform: none;
     margin: 0 auto;
   }
+}
+
+/* ==================================
+   LIVE表の表示窓を画面中央に固定
+================================== */
+
+.live-table-wrapper {
+  width: 96vw;
+  max-width: 96vw;
+  min-width: 0;
+
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+
+  margin: 0;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* LIVE表本体 */
+.live-table {
+  width: 100%;
+  min-width: 1200px;
+  table-layout: fixed;
+}
+
+/* ページ全体の横スクロール防止 */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
 }
