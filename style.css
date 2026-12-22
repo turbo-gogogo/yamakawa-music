@@ -241,11 +241,41 @@ footer {
   table-layout: fixed;
 }
 
-  .history-table th,
-  .history-table td {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
+.history-table th,
+.history-table td {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.history-table th:nth-child(1),
+.history-table td:nth-child(1) {
+  width: 10%;
+}
+
+.history-table th:nth-child(2),
+.history-table td:nth-child(2) {
+  width: 24%;
+}
+
+.history-table th:nth-child(3),
+.history-table td:nth-child(3) {
+  width: 16%;
+}
+
+.history-table th:nth-child(4),
+.history-table td:nth-child(4) {
+  width: 14%;
+}
+
+.history-table th:nth-child(5),
+.history-table td:nth-child(5) {
+  width: 20%;
+}
+
+.history-table th:nth-child(6),
+.history-table td:nth-child(6) {
+  width: 16%;
+}
 
 /* =========================================
    LIVE・HISTORY 表示窓
@@ -260,6 +290,7 @@ footer {
   overflow-y: hidden;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
 }
 
 /* 表本体 */
