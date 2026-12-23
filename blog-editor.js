@@ -4,6 +4,19 @@ const postCount=document.getElementById('post-count');
 let seq=0;
 let currentIndex=0;
 let posts=[];
+const usedPostIds=new Set();
+
+function createPostId(post,index){
+  const date=String(post.date||'').replace(/[^0-9]/g,'');
+  let base=date?`post-${date}-${index+1}`:`post-${Date.now().toString(36)}-${(++seq)}`;
+  let id=base;
+  let suffix=2;
+  while(usedPostIds.has(id)){
+    id=`${base}-${suffix++}`;
+  }
+  usedPostIds.add(id);
+  return id;
+}
 
 function showPost(index){
   if(!posts.length){
@@ -29,6 +42,12 @@ function showPost(index){
 }
 
 function addPost(post={}){
+  let postId=post.id && post.id!=='sample'?post.id:'';
+  if(!postId||usedPostIds.has(postId)){
+    postId=createPostId(post,posts.length);
+  }else{
+    usedPostIds.add(postId);
+  }
   const card=el('article');card.className='editrow';
   const grid=el('div');grid.className='editgrid';
   const fields={date:post.date||'',title:post.title||'',body:post.body||''};
@@ -131,7 +150,7 @@ function addPost(post={}){
   card.getData=()=>{
     const data={};
     card.querySelectorAll('[data-key]').forEach(x=>data[x.dataset.key]=x.value);
-    return {...data,id:post.id||'post-'+Date.now().toString(36)+'-'+(++seq),images:items.map(x=>x.path),published:published.checked};
+    return {...data,id:postId,images:items.map(x=>x.path),published:published.checked};
   };
   posts.push({card,getData:card.getData});
 }
