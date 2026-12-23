@@ -17,7 +17,7 @@ function showAlbum(index){
   albums.sort((a,b)=>(Number(a.no())||0)-(Number(b.no())||0));
   currentIndex=Math.max(0,Math.min(index,albums.length-1));
   albumNumber.disabled=false;
-  albumNumber.value=String(albums[currentIndex].no||currentIndex+1);
+  albumNumber.value=String(albums[currentIndex].no()||currentIndex+1);
   document.querySelectorAll('.music-editor-pager button').forEach(button=>button.disabled=false);
   currentCard=albums[currentIndex].card;
   root.replaceChildren(currentCard);
@@ -48,8 +48,14 @@ function addAlbum(album={}){
   nl.append(no);tl.append(title);grid.append(nl,tl);card.append(grid);
   const tracks=el('div');tracks.className='music-track-list';function addTrack(track={}){
     const row=el('div');row.className='music-track-edit';const fields=el('div');fields.className='editgrid music-track-fields';
-    const name=el('input'),video=el('input');name.value=track.title||'';video.value=track.video||'';
-    for(const [labelText,input] of [['曲名',name],['動画URL',video]]){const l=el('label',labelText);l.append(input);fields.append(l);}row.append(fields);
+    const trackNo=el('input'),name=el('input'),video=el('input');
+    trackNo.type='number';trackNo.min='1';trackNo.step='1';
+    const maxTrackNo=[...tracks.children].reduce((max,row)=>Math.max(max,row.getData?.().no||0),0);
+    trackNo.value=track.no||maxTrackNo+1;
+    name.value=track.title||'';video.value=track.video||'';
+    for(const [labelText,input,className] of [['曲番号',trackNo,'music-track-no-field'],['曲名',name,'music-track-name-field'],['動画URL',video,'music-track-video-field']]){
+      const l=el('label',labelText);l.className=className;l.append(input);fields.append(l);
+    }row.append(fields);
     let audio=track.audio||'',file=null;
     const audioPanel=el('div');audioPanel.className='music-track-audio';
     const note=el('p',audio||'音源なし');note.className='music-track-audio-name';audioPanel.append(note);
@@ -59,9 +65,9 @@ function addAlbum(album={}){
     const clear=el('button','音源を削除');clear.type='button';clear.onclick=()=>{audio='';file=null;picker.value='';note.textContent='音源なし';};actions.append(clear);
     const del=el('button','曲を削除');del.type='button';del.onclick=()=>row.remove();actions.append(del);
     audioPanel.append(picker,actions);row.append(audioPanel);tracks.append(row);
-    row.getData=()=>({title:name.value,video:video.value,audio});
+    row.getData=()=>({no:Number(trackNo.value),title:name.value,video:video.value,audio});
   }
-  (album.tracks||[]).forEach(addTrack);card.append(tracks);
+  [...(album.tracks||[])].sort((a,b)=>(Number(a.no)||0)-(Number(b.no)||0)).forEach(addTrack);card.append(tracks);
   const add=el('button','＋ 曲追加');add.type='button';add.onclick=()=>addTrack();
   const del=el('button','アルバム削除');del.type='button';del.onclick=()=>{
     if(!confirm('このアルバムを削除しますか？'))return;
@@ -73,7 +79,10 @@ function addAlbum(album={}){
     status.textContent='アルバムを削除しました。「アルバムデータを保存」で保存ファイルを更新してください。';
   };
   card.append(add,del);root.append(card);
-  card.getData=()=>({no:Number(no.value),title:title.value,tracks:[...tracks.children].map(x=>x.getData())});
+  card.getData=()=>{
+    const trackData=[...tracks.children].map(x=>x.getData()).sort((a,b)=>a.no-b.no);
+    return {no:Number(no.value),title:title.value,tracks:trackData};
+  };
   albums.push({card,no:()=>Number(no.value),getData:card.getData});
 }
 [...ALBUMS].sort((a,b)=>Number(a.no)-Number(b.no)).forEach(addAlbum);
@@ -112,6 +121,11 @@ document.getElementById('save').onclick=()=>{
   for(const album of data){
     if(!Number.isSafeInteger(album.no)||album.no<1||!album.title||seen.has(album.no)){status.textContent='アルバムNoは重複しない正の整数、アルバム名は必須です。';return;}
     seen.add(album.no);
+    const trackNumbers=new Set();
+    for(const track of album.tracks){
+      if(!Number.isSafeInteger(track.no)||track.no<1||trackNumbers.has(track.no)){status.textContent='曲番号は重複しない正の整数で入力してください。';return;}
+      trackNumbers.add(track.no);
+    }
   }
   data.sort((a,b)=>a.no-b.no);
   saveFile(new Blob([jsData('ALBUMS',data)],{type:'text/javascript;charset=utf-8'}),'albums.js');

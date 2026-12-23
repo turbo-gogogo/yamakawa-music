@@ -165,7 +165,11 @@ th {
 }
 
 .music-track-fields {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 10fr 45fr 45fr;
+}
+
+.music-track-no-field {
+  grid-column: auto;
 }
 
 .music-track-audio {
