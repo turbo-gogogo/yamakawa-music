@@ -1,3 +1,13 @@
 const ALBUMS = [
-  { no: 1, title: "アルバム（サンプル）", tracks: [{ title: "曲名（サンプル）", audio: "", video: "" }] }
+  {
+    "no": 17,
+    "title": "強く君を抱きしめて",
+    "tracks": [
+      {
+        "title": "天まで届け、私の想い",
+        "video": "",
+        "audio": "audio/track-my042v87-1.mp3"
+      }
+    ]
+  }
 ];
