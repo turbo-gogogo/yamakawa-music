@@ -569,7 +569,73 @@ footer {
 @media screen and (max-width: 768px) {
   .live-table-wrapper,
   .history-table-wrapper {
-    width: 100%;
-    max-width: 100%;
+    width: 300px;
+    max-width: 300px;
+  }
+
+  .live-table,
+  .history-table {
+    width: 300px;
+    min-width: 300px;
+  }
+
+  .live-table th:nth-child(1),
+  .live-table td:nth-child(1) {
+    width: 8%;
+  }
+
+  .live-table th:nth-child(2),
+  .live-table td:nth-child(2) {
+    width: 12%;
+  }
+
+  .live-table th:nth-child(3),
+  .live-table td:nth-child(3) {
+    width: 24%;
+  }
+
+  .live-table th:nth-child(4),
+  .live-table td:nth-child(4) {
+    width: 16%;
+  }
+
+  .live-table th:nth-child(5),
+  .live-table td:nth-child(5) {
+    width: 20%;
+  }
+
+  .live-table th:nth-child(6),
+  .live-table td:nth-child(6) {
+    width: 20%;
+  }
+
+  .history-table th:nth-child(1),
+  .history-table td:nth-child(1) {
+    width: 8%;
+  }
+
+  .history-table th:nth-child(2),
+  .history-table td:nth-child(2) {
+    width: 22%;
+  }
+
+  .history-table th:nth-child(3),
+  .history-table td:nth-child(3) {
+    width: 14%;
+  }
+
+  .history-table th:nth-child(4),
+  .history-table td:nth-child(4) {
+    width: 18%;
+  }
+
+  .history-table th:nth-child(5),
+  .history-table td:nth-child(5) {
+    width: 20%;
+  }
+
+  .history-table th:nth-child(6),
+  .history-table td:nth-child(6) {
+    width: 18%;
   }
 }
