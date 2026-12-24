@@ -566,7 +566,7 @@ footer {
 }
 
 /* スマートフォン */
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 1500px) {
   .live-table-wrapper,
   .history-table-wrapper {
     width: 1000px;
