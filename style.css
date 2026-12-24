@@ -581,7 +581,7 @@ footer {
 
   .live-table th:nth-child(1),
   .live-table td:nth-child(1) {
-    width: 12%;
+    width: 14%;
   }
 
   .live-table th:nth-child(2),
@@ -601,12 +601,12 @@ footer {
 
   .live-table th:nth-child(5),
   .live-table td:nth-child(5) {
-    width: 20%;
+    width: 17%;
   }
 
   .live-table th:nth-child(6),
   .live-table td:nth-child(6) {
-    width: 16%;
+    width: 17%;
   }
 
   .history-table th:nth-child(1),
