@@ -569,14 +569,14 @@ footer {
 @media screen and (max-width: 768px) {
   .live-table-wrapper,
   .history-table-wrapper {
-    width: 300px;
-    max-width: 300px;
+    width: 1000px;
+    max-width: 1000px;
   }
 
   .live-table,
   .history-table {
-    width: 300px;
-    min-width: 300px;
+    width: 1000px;
+    min-width: 1000px;
   }
 
   .live-table th:nth-child(1),
