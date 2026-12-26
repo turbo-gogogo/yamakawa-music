@@ -7,7 +7,11 @@ function parseLinks(value) {
   if (Array.isArray(value)) {
     return value.map((part) => {
       if (typeof part === 'string') return { label: part, url: '' };
-      return { label: part.label || '', url: part.url || '' };
+      return {
+        label: part.label || '',
+        url: part.url || '',
+        separatorBefore: part.separatorBefore || ''
+      };
     });
   }
 
@@ -76,17 +80,56 @@ function parseLinks(value) {
       }
 
       let label = index < 0 ? entry : entry.slice(0, index).trim();
+      let quotedLabel = false;
       if (label.startsWith('"')) {
         const closingQuote = label.lastIndexOf('"');
         if (closingQuote > 0) {
+          quotedLabel = true;
           label = label.slice(1, closingQuote).replace(/""/g, '"');
         }
       }
-      parts.push({
-        label,
-        url: index < 0 ? '' : entry.slice(index + 1).trim(),
-        separatorBefore: parts.length ? (entryIndex ? ' ' : current.separator || separator) : ''
-      });
+
+      const url = index < 0 ? '' : entry.slice(index + 1).trim();
+      const baseSeparator = parts.length ? (entryIndex ? ' ' : current.separator || separator) : '';
+
+      if (url && !quotedLabel && label.includes('/')) {
+        const slashParts = label.split(/(\s*\/\s*)/);
+        const textParts = [];
+
+        for (const slashPart of slashParts) {
+          if (!slashPart) continue;
+          if (/^\s*\/\s*$/.test(slashPart)) {
+            textParts.push({ separator: slashPart.replace(/\s/g, ' ') });
+          } else {
+            textParts.push({ label: slashPart.trim() });
+          }
+        }
+
+        let linkIndex = textParts.length - 1;
+        while (linkIndex >= 0 && textParts[linkIndex].separator) linkIndex--;
+
+        textParts.forEach((textPart, textIndex) => {
+          if (textPart.separator) return;
+          const isLinked = textIndex === linkIndex;
+          parts.push({
+            label: textPart.label,
+            url: isLinked ? url : '',
+            separatorBefore: isLinked
+              ? (textIndex > 0 && textParts[textIndex - 1]?.separator
+                  ? textParts[textIndex - 1].separator
+                  : baseSeparator)
+              : (textIndex === 0 ? baseSeparator : (
+                  textParts[textIndex - 1]?.separator || ' / '
+                ))
+          });
+        });
+      } else {
+        parts.push({
+          label,
+          url,
+          separatorBefore: baseSeparator
+        });
+      }
       separator = '';
     });
   }
