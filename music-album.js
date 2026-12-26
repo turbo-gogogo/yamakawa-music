@@ -18,15 +18,26 @@ else {root.append(el('h1','No.'+album.no+'　'+album.title));const wrap=el('div'
       player.draggable=false;
       player.playsInline=true;
       player.autoplay=false;
-      const source=el('source');
-      source.src=track.audio;
-      source.type=track.audio.toLowerCase().endsWith('.mp3')?'audio/mpeg':
-        track.audio.toLowerCase().endsWith('.wav')?'audio/wav':
-        track.audio.toLowerCase().endsWith('.ogg')?'audio/ogg':'audio/mp4';
-      player.append(source);
+      player.setAttribute('playsinline','');
+      player.src=new URL(track.audio,location.href).href;
+      const routeToDevice=async()=>{
+        if(typeof player.setSinkId!=='function')return;
+        try{
+          await player.setSinkId('default');
+          if(typeof navigator.mediaDevices?.enumerateDevices!=='function')return;
+          const devices=await navigator.mediaDevices.enumerateDevices();
+          const bluetooth=devices.find(device=>{
+            if(device.kind!=='audiooutput')return false;
+            return /bluetooth|ヘッドセット|イヤホン|headphone/i.test(device.label);
+          });
+          if(bluetooth)await player.setSinkId(bluetooth.deviceId);
+        }catch(_){}
+      };
+      routeToDevice();
       player.oncontextmenu=event=>event.preventDefault();
       player.ondragstart=event=>event.preventDefault();
-      player.onplay=()=>{
+      player.onplay=async()=>{
+        await routeToDevice();
         players.forEach(other=>{
           if(other!==player&&!other.paused)other.pause();
         });
