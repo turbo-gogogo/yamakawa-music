@@ -40,7 +40,13 @@ function addRow(item = {}) {
 
     const value = item[key] ?? '';
     input.value = Array.isArray(value)
-      ? value.map((x) => x.label + '|' + x.url).join('\n')
+      ? value.map((x) => {
+          let label = x.label || '';
+          if (/^[\s\u3000]/.test(label) || /[\s\u3000]$/.test(label)) {
+            label = '"' + label.replace(/"/g, '""') + '"';
+          }
+          return label + (x.url ? '|' + x.url : '');
+        }).join('\n')
       : value;
 
     label.append(input);

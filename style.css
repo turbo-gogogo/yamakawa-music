@@ -556,7 +556,7 @@ footer {
 /* HISTORY表のSongs・Stage with文字サイズ */
 .history-table td:nth-child(5),
 .history-table td:nth-child(6) {
-  font-size: 0.6em;
+  font-size: 0.75em;
   line-height: 1.5;
 }
 

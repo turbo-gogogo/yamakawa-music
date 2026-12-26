@@ -12,28 +12,46 @@ function parseLinks(value) {
   }
 
   const text = String(value || '');
-  const tokens = text.split(/(\r\n|\r|\n|[,，、;；]+)/);
   const parts = [];
   let separator = '';
 
-  for (let i = 0; i < tokens.length; i++) {
-    if (i % 2 === 1) {
-      separator = /^[\r\n]+$/.test(tokens[i]) ? '\n' : '、';
-      continue;
-    }
+  const segments = [];
+  let segmentStart = 0;
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '"') quoted = !quoted;
+    if (quoted) continue;
+    if (!/[\r\n,，、;；]/.test(char)) continue;
 
-    const segment = tokens[i];
+    if (i > segmentStart) segments.push({ text: text.slice(segmentStart, i), separator: /^[\r\n]+$/.test(char) ? '\n' : '、' });
+    if (char === '\r' && text[i + 1] === '\n') i++;
+    segmentStart = i + 1;
+  }
+  if (segmentStart < text.length) segments.push({ text: text.slice(segmentStart), separator: '' });
+
+  for (const current of segments) {
+    const segment = current.text;
     if (!segment.trim()) continue;
 
     const separators = [];
+    let quote = false;
+    let pipeSeen = false;
+    let urlStarted = false;
     for (let j = 0; j < segment.length; j++) {
-      if (!/[ \t　]/.test(segment[j])) continue;
-
-      const before = segment.slice(0, j);
-      const after = segment.slice(j).replace(/^[ \t　]+/, '');
-      if (before.includes('|') && after) separators.push(j);
-      while (j < segment.length && /[ \t　]/.test(segment[j])) j++;
-      j--;
+      const char = segment[j];
+      if (char === '"') quote = !quote;
+      if (quote) continue;
+      if (char === '|') {
+        pipeSeen = true;
+        urlStarted = false;
+        continue;
+      }
+      if (/[ \t　]/.test(char)) {
+        if (pipeSeen && urlStarted) separators.push(j);
+        continue;
+      }
+      if (pipeSeen) urlStarted = true;
     }
 
     const entries = [];
@@ -47,11 +65,27 @@ function parseLinks(value) {
 
     entries.forEach((entry, entryIndex) => {
       if (!entry) return;
-      const index = entry.indexOf('|');
+      let index = -1;
+      let entryQuote = false;
+      for (let i = 0; i < entry.length; i++) {
+        if (entry[i] === '"') entryQuote = !entryQuote;
+        if (!entryQuote && entry[i] === '|') {
+          index = i;
+          break;
+        }
+      }
+
+      let label = index < 0 ? entry : entry.slice(0, index).trim();
+      if (label.startsWith('"')) {
+        const closingQuote = label.lastIndexOf('"');
+        if (closingQuote > 0) {
+          label = label.slice(1, closingQuote).replace(/""/g, '"');
+        }
+      }
       parts.push({
-        label: index < 0 ? entry : entry.slice(0, index).trim(),
+        label,
         url: index < 0 ? '' : entry.slice(index + 1).trim(),
-        separatorBefore: parts.length ? (entryIndex ? ' ' : separator) : ''
+        separatorBefore: parts.length ? (entryIndex ? ' ' : current.separator || separator) : ''
       });
       separator = '';
     });
