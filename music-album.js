@@ -3,6 +3,7 @@ const album=ALBUMS.find(x=>String(x.no)===no),root=document.getElementById('albu
 if(!album)root.textContent='アルバムが見つかりません。';
 else {root.append(el('h1','No.'+album.no+'　'+album.title));const wrap=el('div');wrap.className='tablewrap';const table=el('table');const tr=el('tr');['曲番号','曲名','音楽ファイル','動画'].forEach(x=>tr.append(el('th',x)));table.append(tr);
   const tracks=[...(album.tracks||[])].sort((a,b)=>(Number(a.no)||0)-(Number(b.no)||0));
+  const players=[];
   for(const [index,track] of tracks.entries()){
     const row=el('tr');
     row.append(el('td',String(track.no||index+1)));
@@ -15,9 +16,42 @@ else {root.append(el('h1','No.'+album.no+'　'+album.title));const wrap=el('div'
       player.disablePictureInPicture=true;
       player.preload='metadata';
       player.draggable=false;
-      player.src=track.audio;
+      player.playsInline=true;
+      player.autoplay=false;
+      const source=el('source');
+      source.src=track.audio;
+      source.type=track.audio.toLowerCase().endsWith('.mp3')?'audio/mpeg':
+        track.audio.toLowerCase().endsWith('.wav')?'audio/wav':
+        track.audio.toLowerCase().endsWith('.ogg')?'audio/ogg':'audio/mp4';
+      player.append(source);
       player.oncontextmenu=event=>event.preventDefault();
       player.ondragstart=event=>event.preventDefault();
+      player.onplay=()=>{
+        players.forEach(other=>{
+          if(other!==player&&!other.paused)other.pause();
+        });
+        if('mediaSession' in navigator){
+          if(typeof MediaMetadata==='function'){
+            navigator.mediaSession.metadata=new MediaMetadata({
+              title:track.title,
+              artist:'Takashi YAMAKAWA',
+              album:album.title
+            });
+          }
+          navigator.mediaSession.playbackState='playing';
+        }
+      };
+      player.onpause=()=>{
+        if('mediaSession' in navigator&&navigator.mediaSession.metadata?.title===track.title){
+          navigator.mediaSession.playbackState='paused';
+        }
+      };
+      player.onended=()=>{
+        if('mediaSession' in navigator&&navigator.mediaSession.metadata?.title===track.title){
+          navigator.mediaSession.playbackState='none';
+        }
+      };
+      players.push(player);
       audio.append(player);
     }else audio.textContent='—';
     row.append(audio);
@@ -32,6 +66,20 @@ else {root.append(el('h1','No.'+album.no+'　'+album.title));const wrap=el('div'
     }
     row.append(video);
     table.append(row);
+  }
+  if('mediaSession' in navigator){
+    const setMediaAction=(action,handler)=>{
+      try{navigator.mediaSession.setActionHandler(action,handler);}catch(_){}
+    };
+    setMediaAction('play',()=>{
+      const player=players.find(item=>!item.paused)||players[0];
+      if(player)player.play().catch(()=>{});
+    });
+    setMediaAction('pause',()=>{
+      players.forEach(player=>{
+        if(!player.paused)player.pause();
+      });
+    });
   }
   wrap.append(table);root.append(wrap);
 }
