@@ -139,7 +139,16 @@ function addLinks(cell, value) {
   const parts = parseLinks(value);
   if (!parts.length) { cell.textContent = '—'; return; }
   parts.forEach((part, index) => {
-    if (index) cell.append(document.createTextNode(part.separatorBefore || '、'));
+    if (index) {
+      const separator = part.separatorBefore || '、';
+      if (separator.includes('\n')) {
+        separator.split('\n').forEach((_, lineIndex) => {
+          if (lineIndex) cell.append(document.createElement('br'));
+        });
+      } else {
+        cell.append(document.createTextNode(separator));
+      }
+    }
     let url;
     try { url = new URL(part.url); } catch (_) {}
     if (url && ['http:', 'https:'].includes(url.protocol)) {
