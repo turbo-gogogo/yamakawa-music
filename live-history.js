@@ -68,7 +68,9 @@ function historyRows(data) {
       links.textContent = '';
       addLinks(links, x.links);
 
-      td(tr, x.songs);
+      const songs = td(tr, '');
+      songs.textContent = '';
+      addLinks(songs, x.songs);
 
       const withCell = td(tr, '');
         withCell.textContent = '';

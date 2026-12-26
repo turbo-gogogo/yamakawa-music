@@ -19,7 +19,7 @@ const keys = history
     ];
 
 const labels = history
-  ? ['Date', 'Event', 'Place', 'Link', 'Songs', 'Stage with', '共演者リンク']
+  ? ['Date', 'Event', 'Place', 'Link（表示名|URL）', 'Songs（表示名|URL）', 'Stage with（表示名|URL）']
   : ['Date（自由記述）', 'Time（自由記述）', 'Eventリンク・文字', 'Placeリンク・文字', '共演者リンク・文字', 'memo'];
 
 const originals = history ? historyData : liveData;
@@ -74,7 +74,7 @@ function save() {
     if (!Object.values(item).some(Boolean)) continue;
 
     const linkKeys = history
-      ? ['links', 'stageWith']
+      ? ['links', 'songs', 'stageWith']
       : ['eventLinks', 'placeLinks', 'withLinks'];
 
     for (const key of linkKeys) {
