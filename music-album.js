@@ -1,7 +1,33 @@
-const no=new URLSearchParams(location.search).get('no');
+const no=document.body.dataset.albumNo || new URLSearchParams(location.search).get('no');
 const album=ALBUMS.find(x=>String(x.no)===no),root=document.getElementById('album');
 if(!album)root.textContent='アルバムが見つかりません。';
-else {root.append(el('h1','No.'+album.no+'　'+album.title));const wrap=el('div');wrap.className='tablewrap';const table=el('table');const tr=el('tr');['曲番号','曲名','音楽ファイル','動画'].forEach(x=>tr.append(el('th',x)));table.append(tr);
+else {
+  const title='No.'+album.no+'　'+album.title;
+  document.title=title+' | Takashi YAMAKAWA';
+  const canonical=document.body.dataset.albumNo
+    ? new URL(location.pathname,location.origin).href
+    : 'https://turbo-gogogo.github.io/yamakawa-music/music/album.html?no='+encodeURIComponent(album.no);
+  const setProperty=(property,content)=>{
+    let tag=document.querySelector('meta[property="'+property+'"]');
+    if(!tag){tag=document.createElement('meta');tag.setAttribute('property',property);document.head.append(tag);}
+    tag.content=content;
+  };
+  const setName=(name,content)=>{
+    let tag=document.querySelector('meta[name="'+name+'"]');
+    if(!tag){tag=document.createElement('meta');tag.setAttribute('name',name);document.head.append(tag);}
+    tag.content=content;
+  };
+  setName('description',title+'の曲一覧です。');
+  setProperty('og:title',title);
+  setProperty('og:description',title+'の曲一覧です。');
+  setProperty('og:url',canonical);
+  setProperty('og:type','music.album');
+  setName('twitter:title',title);
+  setName('twitter:description',title+'の曲一覧です。');
+  let canonicalTag=document.querySelector('link[rel="canonical"]');
+  if(!canonicalTag){canonicalTag=document.createElement('link');canonicalTag.rel='canonical';document.head.append(canonicalTag);}
+  canonicalTag.href=canonical;
+  root.append(el('h1',title));const wrap=el('div');wrap.className='tablewrap';const table=el('table');const tr=el('tr');['曲番号','曲名','音楽ファイル','動画'].forEach(x=>tr.append(el('th',x)));table.append(tr);
   const tracks=[...(album.tracks||[])].sort((a,b)=>(Number(a.no)||0)-(Number(b.no)||0));
   const players=[];
   for(const [index,track] of tracks.entries()){

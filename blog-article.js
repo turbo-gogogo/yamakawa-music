@@ -1,4 +1,4 @@
-const id = new URLSearchParams(location.search).get('id');
+const id = document.body.dataset.postId || new URLSearchParams(location.search).get('id');
 const post = BLOG_POSTS.find((x) => x.id === id && x.published !== false);
 const root = document.getElementById('article');
 
@@ -22,6 +22,16 @@ function setNameMeta(name, content) {
   tag.content = content;
 }
 
+function setLinkMeta(rel, href) {
+  let tag = document.querySelector('link[rel="' + rel + '"]');
+  if (!tag) {
+    tag = document.createElement('link');
+    tag.rel = rel;
+    document.head.append(tag);
+  }
+  tag.href = href;
+}
+
 if (!post) {
   root.textContent = '記事が見つかりません。';
 } else {
@@ -37,13 +47,17 @@ if (!post) {
   const imageUrl = imageFile
     ? new URL(imageFile, location.href).href
     : 'https://turbo-gogogo.github.io/yamakawa-music/blog/images/photo-my05xq8u-1.jpg';
+  const canonicalUrl = document.body.dataset.postId
+    ? new URL(location.pathname, location.origin).href
+    : 'https://turbo-gogogo.github.io/yamakawa-music/blog/article.html?id=' + encodeURIComponent(post.id);
 
   document.title = post.title + ' | Takashi YAMAKAWA';
   setNameMeta('description', description);
   setMeta('og:title', post.title);
   setMeta('og:description', description);
-  setMeta('og:url', location.href);
+  setMeta('og:url', canonicalUrl);
   setMeta('og:image', imageUrl);
+  setLinkMeta('canonical', canonicalUrl);
   setNameMeta('twitter:title', post.title);
   setNameMeta('twitter:description', description);
   setNameMeta('twitter:image', imageUrl);

@@ -36,7 +36,7 @@ for (const post of filteredPosts) {
   row.append(el('time', post.date));
 
   const a = el('a', post.title);
-  a.href = 'blog/article.html?id=' + encodeURIComponent(post.id);
+  a.href = 'blog/' + encodeURIComponent(post.id) + '.html';
 
   row.append(document.createTextNode(' '), a);
   list.append(row);
