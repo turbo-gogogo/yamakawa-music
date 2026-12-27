@@ -4,22 +4,6 @@ if(!album)root.textContent='アルバムが見つかりません。';
 else {root.append(el('h1','No.'+album.no+'　'+album.title));const wrap=el('div');wrap.className='tablewrap';const table=el('table');const tr=el('tr');['曲番号','曲名','音楽ファイル','動画'].forEach(x=>tr.append(el('th',x)));table.append(tr);
   const tracks=[...(album.tracks||[])].sort((a,b)=>(Number(a.no)||0)-(Number(b.no)||0));
   const players=[];
-  let audioContext=null;
-  const mediaSources=new WeakMap();
-  const activateMediaAudio=async(player)=>{
-    try{
-      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-      if(!AudioContextClass)return;
-      if(!audioContext)audioContext=new AudioContextClass({latencyHint:'playback'});
-      if(audioContext.state==='suspended')await audioContext.resume();
-      if(!mediaSources.has(player)){
-        const source=audioContext.createMediaElementSource(player);
-        source.connect(audioContext.destination);
-        mediaSources.set(player,source);
-      }
-      player.volume=1;
-    }catch(_){}
-  };
   for(const [index,track] of tracks.entries()){
     const row=el('tr');
     row.append(el('td',String(track.no||index+1)));
@@ -38,19 +22,9 @@ else {root.append(el('h1','No.'+album.no+'　'+album.title));const wrap=el('div'
       player.setAttribute('x-webkit-airplay','allow');
       player.disableRemotePlayback=false;
       player.src=new URL(track.audio,location.href).href;
-      const routeToDevice=async()=>{
-        if(typeof player.setSinkId!=='function')return;
-        try{
-          await player.setSinkId('default');
-        }catch(_){}
-      };
-      routeToDevice();
-      player.addEventListener('pointerdown',()=>activateMediaAudio(player));
       player.oncontextmenu=event=>event.preventDefault();
       player.ondragstart=event=>event.preventDefault();
-      player.onplay=async()=>{
-        await routeToDevice();
-        await activateMediaAudio(player);
+      player.onplay=()=>{
         players.forEach(other=>{
           if(other!==player&&!other.paused)other.pause();
         });
