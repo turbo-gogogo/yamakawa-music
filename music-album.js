@@ -12,42 +12,13 @@ else {root.append(el('h1','No.'+album.no+'　'+album.title));const wrap=el('div'
     if(track.audio&&/^audio\/[a-zA-Z0-9_.-]+\.(mp3|wav|ogg|m4a)$/i.test(track.audio)){
       const player=el('audio');
       player.controls=true;
-      player.controlsList='nodownload';
-      player.disablePictureInPicture=true;
-      player.preload='metadata';
-      player.draggable=false;
-      player.playsInline=true;
+      player.preload='none';
       player.autoplay=false;
-      player.setAttribute('playsinline','');
-      player.setAttribute('x-webkit-airplay','allow');
-      player.disableRemotePlayback=false;
       player.src=new URL(track.audio,location.href).href;
-      player.oncontextmenu=event=>event.preventDefault();
-      player.ondragstart=event=>event.preventDefault();
       player.onplay=()=>{
         players.forEach(other=>{
           if(other!==player&&!other.paused)other.pause();
         });
-        if('mediaSession' in navigator){
-          if(typeof MediaMetadata==='function'){
-            navigator.mediaSession.metadata=new MediaMetadata({
-              title:track.title,
-              artist:'Takashi YAMAKAWA',
-              album:album.title
-            });
-          }
-          navigator.mediaSession.playbackState='playing';
-        }
-      };
-      player.onpause=()=>{
-        if('mediaSession' in navigator&&navigator.mediaSession.metadata?.title===track.title){
-          navigator.mediaSession.playbackState='paused';
-        }
-      };
-      player.onended=()=>{
-        if('mediaSession' in navigator&&navigator.mediaSession.metadata?.title===track.title){
-          navigator.mediaSession.playbackState='none';
-        }
       };
       players.push(player);
       audio.append(player);
@@ -64,20 +35,6 @@ else {root.append(el('h1','No.'+album.no+'　'+album.title));const wrap=el('div'
     }
     row.append(video);
     table.append(row);
-  }
-  if('mediaSession' in navigator){
-    const setMediaAction=(action,handler)=>{
-      try{navigator.mediaSession.setActionHandler(action,handler);}catch(_){}
-    };
-    setMediaAction('play',()=>{
-      const player=players.find(item=>!item.paused)||players[0];
-      if(player)player.play().catch(()=>{});
-    });
-    setMediaAction('pause',()=>{
-      players.forEach(player=>{
-        if(!player.paused)player.pause();
-      });
-    });
   }
   wrap.append(table);root.append(wrap);
 }
