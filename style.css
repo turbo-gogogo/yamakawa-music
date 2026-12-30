@@ -464,6 +464,50 @@ footer {
   letter-spacing: 0.1em;
 }
 
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 560px);
+  margin-top: 18px;
+}
+
+.hero-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  text-decoration: none;
+  line-height: 1;
+}
+
+.hero-social-link:nth-child(1),
+.hero-social-link:nth-child(2),
+.hero-social-link:nth-child(3) {
+  flex: 1 1 145px;
+  justify-content: center;
+  max-width: 180px;
+}
+
+.hero-social-link:hover,
+.hero-social-link:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #fff;
+}
+
+.hero-social-link svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+
 /* HOME カバー背景写真 */
 
 .hero {
