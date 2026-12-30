@@ -42,6 +42,122 @@ function setLinkMeta(rel, href) {
   tag.href = href;
 }
 
+function getYouTubeId(url) {
+  const match = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/i);
+  return match ? match[1] : '';
+}
+
+function getVimeoId(url) {
+  const match = String(url).match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  return match ? match[1] : '';
+}
+
+function getDriveId(url) {
+  const text = String(url);
+  const match = text.match(/(?:\/d\/|[?&]id=)([A-Za-z0-9_-]{20,})/)
+    || (/^[A-Za-z0-9_-]{20,}$/.test(text) ? [text, text] : null);
+  return match ? match[1] : '';
+}
+
+function createVideoThumbnail(url) {
+  const youtubeId = getYouTubeId(url);
+  if (youtubeId) {
+    const img = el('img');
+    img.src = 'https://i.ytimg.com/vi/' + youtubeId + '/hqdefault.jpg';
+    img.alt = '動画サムネイル';
+    img.loading = 'lazy';
+    img.onerror = () => {
+      img.hidden = true;
+      const placeholder = el('div');
+      placeholder.className = 'video-thumbnail-placeholder';
+      placeholder.textContent = '▶';
+      placeholder.setAttribute('aria-label', '動画リンク');
+      img.insertAdjacentElement('afterend', placeholder);
+    };
+    return img;
+  }
+
+  const vimeoId = getVimeoId(url);
+  const driveId = getDriveId(url);
+  if (driveId) {
+    const img = el('img');
+    img.alt = '動画サムネイル';
+    img.loading = 'lazy';
+    img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(driveId) + '&sz=w1000';
+    return img;
+  }
+
+  if (vimeoId || /tiktok\.com/i.test(url)) {
+    const frame = el('div');
+    frame.className = 'video-thumbnail-frame';
+    const img = el('img');
+    img.alt = '動画サムネイル';
+    img.loading = 'lazy';
+    img.hidden = true;
+    const placeholder = el('div');
+    placeholder.className = 'video-thumbnail-placeholder';
+    placeholder.textContent = '▶';
+    placeholder.setAttribute('aria-label', '動画リンク');
+    frame.append(img, placeholder);
+
+    const provider = vimeoId ? 'vimeo' : 'tiktok';
+    const endpoint = provider === 'vimeo'
+      ? 'https://vimeo.com/api/oembed.json?url='
+      : 'https://www.tiktok.com/oembed?url=';
+    fetch(endpoint + encodeURIComponent(url))
+      .then((response) => {
+        if (!response.ok) throw new Error('oEmbed取得エラー');
+        return response.json();
+      })
+      .then((data) => {
+        if (!data.thumbnail_url) throw new Error('サムネイルなし');
+        img.src = data.thumbnail_url;
+        img.hidden = false;
+        placeholder.hidden = true;
+      })
+      .catch(() => {});
+    return frame;
+  }
+
+  if (/^https?:\/\/.+\.(mp4|webm|ogg|mov)(?:[?#].*)?$/i.test(url)) {
+    const video = el('video');
+    video.src = url;
+    video.preload = 'metadata';
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute('aria-label', '動画サムネイル');
+    return video;
+  }
+
+  const placeholder = el('div');
+  placeholder.className = 'video-thumbnail-placeholder';
+  placeholder.textContent = '▶';
+  placeholder.setAttribute('aria-label', '動画リンク');
+  return placeholder;
+}
+
+function createVideoLink(url) {
+  const card = el('a');
+  card.className = 'video-link-card';
+  card.href = url;
+  card.target = '_blank';
+  card.rel = 'noopener noreferrer';
+
+  const thumbnail = createVideoThumbnail(url);
+  const label = el('span');
+  label.className = 'video-link-label';
+  let host = '';
+  try {
+    host = new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    host = url;
+  }
+  label.textContent = host ? '動画を開く · ' + host : '動画を開く';
+
+  card.append(thumbnail, label);
+  return card;
+}
+
 async function main() {
   const root = document.getElementById('article');
   root.textContent = '記事を読み込んでいます…';
@@ -72,16 +188,17 @@ async function main() {
 
   const videoUrls = post.video_urls || [];
   const otherLinks = post.other_links || [];
-  if (videoUrls.length || otherLinks.length) {
+  if (videoUrls.length) {
+    const links = el('div');
+    links.className = 'video-links';
+    for (const url of videoUrls) {
+      links.append(createVideoLink(url));
+    }
+    root.append(links);
+  }
+  if (otherLinks.length) {
     const links = el('div');
     links.className = 'blog-links';
-    for (const url of videoUrls) {
-      const a = el('a', '動画リンク');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      links.append(a);
-    }
     for (const url of otherLinks) {
       const a = el('a', 'その他のリンク');
       a.href = url;
