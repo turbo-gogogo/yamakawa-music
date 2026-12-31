@@ -44,6 +44,19 @@ main {
   max-width:700px;
 }
 
+.article-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.article-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
 .video-links {
   display: grid;
   gap: 1rem;

@@ -158,6 +158,46 @@ function createVideoLink(url) {
   return card;
 }
 
+function articleUrl(post, staticIds) {
+  if (staticIds.has(post.id)) return post.id + '.html';
+  return 'article.html?id=' + encodeURIComponent(post.id);
+}
+
+function addArticlePager(post, posts, staticIds) {
+  const listLink = document.querySelector('.article-page > a[href$="blog.html"]');
+  if (!listLink) return;
+
+  const year = String(post.date).slice(0, 4);
+  const yearPosts = posts
+    .filter((x) => x.published !== false && String(x.date).startsWith(year))
+    .slice();
+  if (!yearPosts.some((x) => x.id === post.id)) yearPosts.push(post);
+  yearPosts.sort((a, b) => b.date.localeCompare(a.date));
+
+  const current = yearPosts.findIndex((x) => x.id === post.id);
+  if (current < 0) return;
+  const items = [
+    ['TOP', yearPosts[0]],
+    ['BACK', yearPosts[Math.max(0, current - 1)]],
+    ['NEXT', yearPosts[Math.min(yearPosts.length - 1, current + 1)]],
+    ['END', yearPosts.at(-1)]
+  ];
+
+  const pager = el('nav');
+  pager.className = 'article-pager';
+  pager.setAttribute('aria-label', year + '年の記事移動');
+  for (const [label, target] of items) {
+    const a = el('a', label);
+    a.href = articleUrl(target, staticIds);
+    pager.append(a);
+  }
+
+  const nav = el('div');
+  nav.className = 'article-nav';
+  listLink.before(nav);
+  nav.append(listLink, pager);
+}
+
 async function main() {
   const root = document.getElementById('article');
   root.textContent = '記事を読み込んでいます…';
@@ -181,6 +221,8 @@ async function main() {
     return;
   }
 
+  const staticIds = new Set((result.fallback || []).map((x) => x.id));
+  addArticlePager(post, result.posts, staticIds);
   root.append(el('h1', post.title), el('time', post.date));
   const body = el('p', post.body);
   body.style.whiteSpace = 'pre-wrap';
