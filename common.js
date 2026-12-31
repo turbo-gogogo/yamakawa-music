@@ -17,25 +17,43 @@ function parseLinks(value) {
 
   const text = String(value || '');
   const parts = [];
-  let separator = '';
 
   const segments = [];
   let segmentStart = 0;
+  let pendingSeparator = '';
   let quoted = false;
+  let pipeSeen = false;
+  let labelSlashSeen = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '"') quoted = !quoted;
+    if (quoted) continue;
+    if (char === '|') pipeSeen = true;
+    if (!pipeSeen && char === '/') labelSlashSeen = true;
+  }
+
+  quoted = false;
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
     if (char === '"') quoted = !quoted;
     if (quoted) continue;
     if (!/[\r\n,，、;；]/.test(char)) continue;
+    if (char === ',' && labelSlashSeen) continue;
 
-    if (i > segmentStart) {
-      const separator = /[\r\n]/.test(char) ? '\n' : char;
-      segments.push({ text: text.slice(segmentStart, i), separator });
+    const segmentText = text.slice(segmentStart, i);
+    const separator = /[\r\n]/.test(char) ? '\n' : char;
+    if (segmentText) {
+      segments.push({ text: segmentText, separatorBefore: pendingSeparator });
+      pendingSeparator = separator;
+    } else {
+      pendingSeparator += separator;
     }
     if (char === '\r' && text[i + 1] === '\n') i++;
     segmentStart = i + 1;
   }
-  if (segmentStart < text.length) segments.push({ text: text.slice(segmentStart), separator: '' });
+  if (segmentStart < text.length) {
+    segments.push({ text: text.slice(segmentStart), separatorBefore: pendingSeparator });
+  }
 
   for (const current of segments) {
     const segment = current.text;
@@ -93,7 +111,9 @@ function parseLinks(value) {
       }
 
       const url = index < 0 ? '' : entry.slice(index + 1).trim();
-      const baseSeparator = parts.length ? (entryIndex ? ' ' : current.separator || separator) : '';
+      const baseSeparator = parts.length
+        ? (entryIndex ? ' ' : current.separatorBefore)
+        : '';
 
       if (url && !quotedLabel && label.includes('/')) {
         const slashParts = label.split(/(\s*\/\s*)/);
@@ -133,7 +153,6 @@ function parseLinks(value) {
           separatorBefore: baseSeparator
         });
       }
-      separator = '';
     });
   }
   return parts;
