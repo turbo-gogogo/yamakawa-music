@@ -25,6 +25,13 @@ function parsePublished(value) {
   return !['false', '0', 'no', 'off', '非公開'].includes(normalized);
 }
 
+function compareBlogDates(a, b) {
+  const parts = (value) => String(value || '').split(/[/-]/).map(Number);
+  const [ay, am, ad] = parts(a.date);
+  const [by, bm, bd] = parts(b.date);
+  return (by || 0) - (ay || 0) || (bm || 0) - (am || 0) || (bd || 0) - (ad || 0);
+}
+
 function normalizeDriveImageUrl(value) {
   const text = String(value || '').trim();
   if (!text) return '';

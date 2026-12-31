@@ -163,7 +163,7 @@ function articleUrl(post, staticIds) {
   return 'article.html?id=' + encodeURIComponent(post.id);
 }
 
-function addArticlePager(post, posts, staticIds) {
+function addArticlePager(post, posts, staticIds, fallbackPosts) {
   const listLink = document.querySelector('.article-page > a[href$="blog.html"]');
   if (!listLink) return;
 
@@ -171,16 +171,35 @@ function addArticlePager(post, posts, staticIds) {
   const yearPosts = posts
     .filter((x) => x.published !== false && String(x.date).startsWith(year))
     .slice();
+  for (const item of fallbackPosts) {
+    if (item.published !== false && String(item.date).startsWith(year)) yearPosts.push(item);
+  }
   if (!yearPosts.some((x) => x.id === post.id)) yearPosts.push(post);
-  yearPosts.sort((a, b) => b.date.localeCompare(a.date));
+  const deduplicated = [];
+  const seen = new Map();
+  for (const item of yearPosts) {
+    const key = String(item.date).trim() + '\u0000' + String(item.title).trim();
+    const existingIndex = seen.get(key);
+    if (existingIndex === undefined) {
+      seen.set(key, deduplicated.length);
+      deduplicated.push(item);
+    } else if (deduplicated[existingIndex].id === post.id) {
+      continue;
+    } else if (item.id === post.id) {
+      deduplicated[existingIndex] = item;
+    } else if (staticIds.has(item.id) && !staticIds.has(deduplicated[existingIndex].id)) {
+      deduplicated[existingIndex] = item;
+    }
+  }
+  deduplicated.sort(compareBlogDates);
 
-  const current = yearPosts.findIndex((x) => x.id === post.id);
+  const current = deduplicated.findIndex((x) => x.id === post.id);
   if (current < 0) return;
   const items = [
-    ['TOP', yearPosts[0]],
-    ['BACK', yearPosts[Math.max(0, current - 1)]],
-    ['NEXT', yearPosts[Math.min(yearPosts.length - 1, current + 1)]],
-    ['END', yearPosts.at(-1)]
+    ['TOP', deduplicated[0]],
+    ['BACK', deduplicated[Math.max(0, current - 1)]],
+    ['NEXT', deduplicated[Math.min(deduplicated.length - 1, current + 1)]],
+    ['END', deduplicated.at(-1)]
   ];
 
   const pager = el('nav');
@@ -222,7 +241,7 @@ async function main() {
   }
 
   const staticIds = new Set((result.fallback || []).map((x) => x.id));
-  addArticlePager(post, result.posts, staticIds);
+  addArticlePager(post, result.posts, staticIds, result.fallback || []);
   root.append(el('h1', post.title), el('time', post.date));
   const body = el('p', post.body);
   body.style.whiteSpace = 'pre-wrap';

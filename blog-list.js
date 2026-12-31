@@ -58,7 +58,7 @@ async function main() {
 
   const filteredPosts = publishedPosts
     .filter((x) => String(x.date).startsWith(active))
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort(compareBlogDates);
 
   for (const post of filteredPosts) {
     const row = el('div');
