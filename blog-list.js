@@ -6,15 +6,29 @@ function pager(id) {
 
   const i = years.indexOf(active);
   const items = [
-    ['TOP', years.at(-1)],
-    ['BACK', years[Math.max(0, i - 1)]],
-    ...years.map((y) => [y, y]),
-    ['NEXT', years[Math.min(years.length - 1, i + 1)]],
+    ['first-year.svg', years.at(-1), '最新の年へ'],
+    ['previous-year.svg', years[Math.max(0, i - 1)], '一つ古い年へ'],
+    ...years.slice().reverse().map((y) => [y, y, y + '年']),
+    ['next-year.svg', years[Math.min(years.length - 1, i + 1)], '一つ新しい年へ'],
+    ['last-year.svg', years[0], '最古の年へ'],
   ];
 
-  for (const [label, year] of items) {
-    const a = el('a', label);
+  for (const [label, year, title] of items) {
+    const a = el('a');
     a.href = 'blog.html?year=' + year;
+    a.title = title;
+    a.setAttribute('aria-label', title);
+    if (/\.svg$/.test(label)) {
+      const img = el('img');
+      img.src = 'images/' + label;
+      img.alt = '';
+      img.width = 24;
+      img.height = 24;
+      a.className = 'pager-icon';
+      a.append(img);
+    } else {
+      a.textContent = label;
+    }
     root.append(a);
   }
 }

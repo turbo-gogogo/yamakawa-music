@@ -424,6 +424,26 @@ audio {
   margin-right: 14px;
 }
 
+.pager .pager-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  border-radius: 5px;
+  background: #f08b74;
+  vertical-align: middle;
+}
+
+.pager .pager-icon img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  max-width: none;
+  max-height: none;
+}
+
 .muted {
   color: #c7bcc4;
 }
