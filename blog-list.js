@@ -7,9 +7,9 @@ function pager(id) {
   const i = years.indexOf(active);
   const items = [
     ['first-year.svg', years.at(-1), '最新の年へ'],
-    ['previous-year.svg', years[Math.max(0, i - 1)], '一つ古い年へ'],
+    ['previous-year.svg', years[Math.min(years.length - 1, i + 1)], '一つ新しい年へ'],
     ...years.slice().reverse().map((y) => [y, y, y + '年']),
-    ['next-year.svg', years[Math.min(years.length - 1, i + 1)], '一つ新しい年へ'],
+    ['next-year.svg', years[Math.max(0, i - 1)], '一つ古い年へ'],
     ['last-year.svg', years[0], '最古の年へ'],
   ];
 
@@ -28,6 +28,7 @@ function pager(id) {
       a.append(img);
     } else {
       a.textContent = label;
+      if (label === active) a.className = 'pager-current';
     }
     root.append(a);
   }

@@ -424,6 +424,11 @@ audio {
   margin-right: 14px;
 }
 
+.pager .pager-current {
+  font-weight: 700;
+  font-size: calc(1em + 2pt);
+}
+
 .pager .pager-icon {
   display: inline-flex;
   align-items: center;
